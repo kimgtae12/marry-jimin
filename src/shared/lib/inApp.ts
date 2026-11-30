@@ -32,3 +32,7 @@ export function canShareFiles(): boolean {
     return false
   }
 }
+
+/** iPhone/iPad — 공유 시트에 '이미지 저장'이 있는 건 iOS 뿐 (안드로이드 공유 시트엔 없음) */
+export const isIOS = () =>
+  /iPhone|iPad|iPod/i.test(ua()) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 && /Macintosh/.test(ua()))
