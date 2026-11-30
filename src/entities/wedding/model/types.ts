@@ -36,5 +36,6 @@ export type WeddingInfo = {
   transport: { label: string; lines: string[] }[]
   accounts: AccountGroup[]
   mainPhoto?: string
-  gallery: string[]
+  /** 갤러리 — src: 크게 보기용, thumb: 목록용 정사각 썸네일 */
+  gallery: { src: string; thumb: string }[]
 }

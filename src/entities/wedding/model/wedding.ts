@@ -85,5 +85,9 @@ export const wedding: WeddingInfo = {
     },
   ],
   mainPhoto: publicUrl('images/main.jpg'),
-  gallery: [],
+  // public/images/gallery/01~09.jpg (+ thumb/ 정사각 썸네일)
+  gallery: Array.from({ length: 9 }, (_, i) => {
+    const file = `${String(i + 1).padStart(2, '0')}.jpg`
+    return { src: publicUrl(`images/gallery/${file}`), thumb: publicUrl(`images/gallery/thumb/${file}`) }
+  }),
 }
