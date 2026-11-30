@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RsvpMeal, RsvpSide } from '@/entities/rsvp'
 import { AdminGate } from '@/features/admin-auth'
 import { saveBlob } from '@/shared/lib'
+import { InAppNotice } from '@/shared/ui'
 import a from '@/shared/ui/AdminLayout/AdminLayout.module.css'
 import { deleteRsvp, fetchRsvps, type RsvpRow } from '../api/rsvpListApi'
 import s from './GuestlistPage.module.css'
@@ -89,6 +90,8 @@ function RsvpBoard({ onSignOut }: { onSignOut: () => void }) {
           로그아웃
         </button>
       </header>
+
+      <InAppNotice what="엑셀(CSV) 파일" />
 
       <div className={s.stats}>
         {(['all', 'groom', 'bride'] as const).map((k) => (

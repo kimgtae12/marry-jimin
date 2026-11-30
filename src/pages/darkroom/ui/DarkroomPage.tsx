@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AdminGate } from '@/features/admin-auth'
-import { canShareFiles, formatPhone, isInAppBrowser, isKakaoInApp, openInExternalBrowser, saveBlob } from '@/shared/lib'
-import { Lightbox } from '@/shared/ui'
+import { canShareFiles, formatPhone, saveBlob } from '@/shared/lib'
+import { InAppNotice, Lightbox } from '@/shared/ui'
 import { buildZip, deleteSnap, downloadOne, fetchFiles, fetchSnaps, fileNameOf, signUrls, type SnapRow } from '../api/snapsApi'
 import a from '@/shared/ui/AdminLayout/AdminLayout.module.css'
 import s from './DarkroomPage.module.css'
@@ -25,7 +25,6 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
   // '사진 앱에 저장' — 내려받은 사진 묶음 (공유 시트는 한 번에 너무 많으면 실패해서 나눔)
   const [saveSet, setSaveSet] = useState<{ files: File[]; label: string; done: boolean }[] | null>(null)
   const share = useMemo(() => canShareFiles(), [])
-  const inApp = useMemo(() => isInAppBrowser(), [])
 
   const load = useCallback(async () => {
     try {
@@ -123,24 +122,7 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
         </button>
       </header>
 
-      {inApp && (
-        <div className={s.banner}>
-          <p>
-            {isKakaoInApp() ? '카카오톡' : '앱 안'} 브라우저에서는 사진을 여러 장 한 번에 받을 수 없어요.
-            <br />
-            Safari·Chrome 에서 열면 사진 앱에 한 번에 저장할 수 있어요. (다시 로그인 필요)
-          </p>
-          <button
-            type="button"
-            className="ui-button ui-button--small"
-            onClick={() => {
-              if (!openInExternalBrowser()) alert('오른쪽 아래(또는 위) ⋯ 메뉴에서 "다른 브라우저로 열기"를 눌러주세요')
-            }}
-          >
-            외부 브라우저로 열기
-          </button>
-        </div>
-      )}
+      <InAppNotice what="사진 여러 장이나 ZIP" />
 
       <div className={a.toolbar}>
         <p className={a.summary}>
