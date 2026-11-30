@@ -43,19 +43,30 @@ export async function downloadOne(path: string, filename: string) {
   window.location.href = data.signedUrl
 }
 
+/** 원본 사진들을 File 로 내려받기 */
+export async function fetchFiles(
+  files: { path: string; name: string }[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<File[]> {
+  const out: File[] = []
+  let done = 0
+  for (const f of files) {
+    const { data, error } = await client().storage.from(BUCKET).download(f.path)
+    if (error) throw error
+    out.push(new File([data], f.name.split('/').pop() ?? f.name, { type: data.type || 'image/jpeg' }))
+    onProgress?.(++done, files.length)
+  }
+  return out
+}
+
 /** 여러 장을 ZIP 하나로 (사진은 이미 압축돼 있어 무압축 저장) */
 export async function buildZip(
   files: { path: string; name: string }[],
   onProgress?: (done: number, total: number) => void,
 ): Promise<Blob> {
+  const fetched = await fetchFiles(files, onProgress)
   const entries: Record<string, Uint8Array> = {}
-  let done = 0
-  for (const f of files) {
-    const { data, error } = await client().storage.from(BUCKET).download(f.path)
-    if (error) throw error
-    entries[f.name] = new Uint8Array(await data.arrayBuffer())
-    onProgress?.(++done, files.length)
-  }
+  for (let i = 0; i < files.length; i++) entries[files[i].name] = new Uint8Array(await fetched[i].arrayBuffer())
   const zipped = zipSync(entries, { level: 0 })
   return new Blob([zipped.buffer as ArrayBuffer], { type: 'application/zip' })
 }

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AdminGate } from '@/features/admin-auth'
-import { formatPhone, saveBlob } from '@/shared/lib'
+import { canShareFiles, formatPhone, isInAppBrowser, isKakaoInApp, openInExternalBrowser, saveBlob } from '@/shared/lib'
 import { Lightbox } from '@/shared/ui'
-import { buildZip, deleteSnap, downloadOne, fetchSnaps, fileNameOf, signUrls, type SnapRow } from '../api/snapsApi'
+import { buildZip, deleteSnap, downloadOne, fetchFiles, fetchSnaps, fileNameOf, signUrls, type SnapRow } from '../api/snapsApi'
 import a from '@/shared/ui/AdminLayout/AdminLayout.module.css'
 import s from './DarkroomPage.module.css'
 
@@ -22,6 +22,10 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
   const [busy, setBusy] = useState('') // 진행 중인 작업 문구
   // 크게 보기: 어느 사람의 몇 번째 사진인지
   const [view, setView] = useState<{ row: SnapRow; index: number } | null>(null)
+  // '사진 앱에 저장' — 내려받은 사진 묶음 (공유 시트는 한 번에 너무 많으면 실패해서 나눔)
+  const [saveSet, setSaveSet] = useState<{ files: File[]; label: string; done: boolean }[] | null>(null)
+  const share = useMemo(() => canShareFiles(), [])
+  const inApp = useMemo(() => isInAppBrowser(), [])
 
   const load = useCallback(async () => {
     try {
@@ -37,14 +41,17 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
     void load()
   }, [load])
 
-  const zip = async (targets: SnapRow[], filename: string) => {
-    const files = targets.flatMap((r) =>
+  const filesOf = (targets: SnapRow[]) =>
+    targets.flatMap((r) =>
       r.paths.map((p, i) => ({
         path: p,
         // 전체 받기는 사람별 폴더로 나눔
         name: targets.length > 1 ? `${r.name}_${r.phone.slice(-4)}/${fileNameOf(r, p, i)}` : fileNameOf(r, p, i),
       })),
     )
+
+  const zip = async (targets: SnapRow[], filename: string) => {
+    const files = filesOf(targets)
     if (!files.length) return
     try {
       setBusy(`압축 중... 0 / ${files.length}`)
@@ -54,6 +61,41 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
       alert('다운로드에 실패했어요')
     } finally {
       setBusy('')
+    }
+  }
+
+  /** 사진을 받아 둔 뒤, 버튼을 누르면 공유 시트('이미지 N개 저장')를 연다 */
+  const prepareSave = async (targets: SnapRow[]) => {
+    const files = filesOf(targets)
+    if (!files.length) return
+    try {
+      setBusy(`사진 준비 중... 0 / ${files.length}`)
+      const fetched = await fetchFiles(files, (d, t) => setBusy(`사진 준비 중... ${d} / ${t}`))
+      const CHUNK = 20
+      const chunks = []
+      for (let i = 0; i < fetched.length; i += CHUNK) {
+        const part = fetched.slice(i, i + CHUNK)
+        chunks.push({
+          files: part,
+          label: fetched.length > CHUNK ? `${i + 1}~${i + part.length}번째 ${part.length}장 저장` : `${part.length}장 저장하기`,
+          done: false,
+        })
+      }
+      setSaveSet(chunks)
+    } catch {
+      alert('사진을 불러오지 못했어요')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const shareChunk = async (i: number) => {
+    if (!saveSet) return
+    try {
+      await navigator.share({ files: saveSet[i].files })
+      setSaveSet((prev) => prev?.map((c, j) => (j === i ? { ...c, done: true } : c)) ?? null)
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') alert('저장 창을 열지 못했어요')
     }
   }
 
@@ -81,13 +123,42 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
         </button>
       </header>
 
+      {inApp && (
+        <div className={s.banner}>
+          <p>
+            {isKakaoInApp() ? '카카오톡' : '앱 안'} 브라우저에서는 사진을 여러 장 한 번에 받을 수 없어요.
+            <br />
+            Safari·Chrome 에서 열면 사진 앱에 한 번에 저장할 수 있어요. (다시 로그인 필요)
+          </p>
+          <button
+            type="button"
+            className="ui-button ui-button--small"
+            onClick={() => {
+              if (!openInExternalBrowser()) alert('오른쪽 아래(또는 위) ⋯ 메뉴에서 "다른 브라우저로 열기"를 눌러주세요')
+            }}
+          >
+            외부 브라우저로 열기
+          </button>
+        </div>
+      )}
+
       <div className={a.toolbar}>
         <p className={a.summary}>
           <b>{rows?.length ?? 0}</b>명 · 사진 <b>{total}</b>장
         </p>
         <span style={{ flex: 1 }} />
-        <button type="button" className="ui-button ui-button--small" disabled={!!busy || !total} onClick={() => zip(rows ?? [], 'guest-snap-전체.zip')}>
-          전체 ZIP 받기
+        {share && (
+          <button type="button" className="ui-button ui-button--small" disabled={!!busy || !total} onClick={() => prepareSave(rows ?? [])}>
+            전체 사진 저장
+          </button>
+        )}
+        <button
+          type="button"
+          className={`ui-button ui-button--small ${share ? 'ui-button--ghost' : ''}`}
+          disabled={!!busy || !total}
+          onClick={() => zip(rows ?? [], 'guest-snap-전체.zip')}
+        >
+          전체 ZIP
         </button>
         <button type="button" className="ui-button ui-button--ghost ui-button--small" disabled={!!busy} onClick={() => void load()}>
           새로고침
@@ -130,13 +201,18 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
               ))}
             </ul>
             <div className={s.actions}>
+              {share && (
+                <button type="button" className="ui-button ui-button--small" disabled={!!busy} onClick={() => prepareSave([r])}>
+                  {r.paths.length}장 사진 저장
+                </button>
+              )}
               <button
                 type="button"
                 className="ui-button ui-button--ghost ui-button--small"
                 disabled={!!busy}
                 onClick={() => zip([r], `${r.name}_${r.phone.slice(-4)}.zip`)}
               >
-                {r.paths.length}장 ZIP 받기
+                ZIP
               </button>
               <button
                 type="button"
@@ -150,6 +226,31 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
           </li>
         ))}
       </ul>
+
+      {saveSet && (
+        <div className={s.sheetBackdrop} onClick={() => setSaveSet(null)}>
+          <div className={s.sheet} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <p>
+              사진이 준비됐어요.
+              <br />
+              버튼을 누르고 <b>'이미지 저장'</b>을 고르면 사진 앱에 저장돼요.
+            </p>
+            {saveSet.map((c, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`ui-button ${c.done ? 'ui-button--ghost' : ''}`}
+                onClick={() => void shareChunk(i)}
+              >
+                {c.done ? `✓ ${c.label.replace(' 저장하기', '').replace(' 저장', '')} 저장함` : c.label}
+              </button>
+            ))}
+            <button type="button" className="ui-button ui-button--ghost" onClick={() => setSaveSet(null)}>
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
 
       {view && (
         <Lightbox
