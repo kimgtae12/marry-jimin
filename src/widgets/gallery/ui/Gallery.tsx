@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { wedding } from '@/entities/wedding'
-import { PhotoFrame, Section } from '@/shared/ui'
+import { Lightbox, PhotoFrame, Section } from '@/shared/ui'
 import s from './Gallery.module.css'
-import { Lightbox } from './Lightbox'
 
 const PLACEHOLDER_COUNT = 9
 

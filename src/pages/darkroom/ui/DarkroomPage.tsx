@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AdminGate } from '@/features/admin-auth'
 import { formatPhone, saveBlob } from '@/shared/lib'
+import { Lightbox } from '@/shared/ui'
 import { buildZip, deleteSnap, downloadOne, fetchSnaps, fileNameOf, signUrls, type SnapRow } from '../api/snapsApi'
 import a from '@/shared/ui/AdminLayout/AdminLayout.module.css'
 import s from './DarkroomPage.module.css'
@@ -19,6 +20,8 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
   const [urls, setUrls] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('') // 진행 중인 작업 문구
+  // 크게 보기: 어느 사람의 몇 번째 사진인지
+  const [view, setView] = useState<{ row: SnapRow; index: number } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -108,9 +111,16 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
             <ul className={s.photos}>
               {r.paths.map((p, i) => (
                 <li key={p}>
-                  {urls[p] ? <img src={urls[p]} alt={`${r.name} 사진 ${i + 1}`} loading="lazy" /> : <span />}
+                  {urls[p] ? (
+                    <button type="button" className={s.open} onClick={() => setView({ row: r, index: i })} aria-label={`${r.name} 사진 ${i + 1} 크게 보기`}>
+                      <img src={urls[p]} alt="" loading="lazy" />
+                    </button>
+                  ) : (
+                    <span />
+                  )}
                   <button
                     type="button"
+                    className={s.dl}
                     aria-label={`사진 ${i + 1} 받기`}
                     onClick={() => downloadOne(p, fileNameOf(r, p, i)).catch(() => alert('다운로드에 실패했어요'))}
                   >
@@ -140,6 +150,19 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
           </li>
         ))}
       </ul>
+
+      {view && (
+        <Lightbox
+          photos={view.row.paths.map((p) => urls[p] ?? '')}
+          index={view.index}
+          caption={view.row.name}
+          onChange={(index) => setView({ row: view.row, index })}
+          onClose={() => setView(null)}
+          onDownload={(i) =>
+            downloadOne(view.row.paths[i], fileNameOf(view.row, view.row.paths[i], i)).catch(() => alert('다운로드에 실패했어요'))
+          }
+        />
+      )}
     </>
   )
 }
