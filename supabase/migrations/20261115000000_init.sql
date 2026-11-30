@@ -8,11 +8,13 @@ create table if not exists public.guestbook (
 
 alter table public.guestbook enable row level security;
 
+drop policy if exists "guestbook: anyone can read" on public.guestbook;
 create policy "guestbook: anyone can read"
   on public.guestbook for select
   to anon, authenticated
   using (true);
 
+drop policy if exists "guestbook: anyone can write" on public.guestbook;
 create policy "guestbook: anyone can write"
   on public.guestbook for insert
   to anon, authenticated
@@ -32,6 +34,7 @@ create table if not exists public.rsvp (
 
 alter table public.rsvp enable row level security;
 
+drop policy if exists "rsvp: anyone can submit" on public.rsvp;
 create policy "rsvp: anyone can submit"
   on public.rsvp for insert
   to anon, authenticated

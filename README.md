@@ -20,9 +20,11 @@ yarn dev
 ## Supabase 연동
 
 1. Supabase 프로젝트 생성
-2. SQL Editor 에서 `supabase/migrations/20261115000000_init.sql` 실행
+2. SQL Editor 에서 `supabase/migrations/` 의 SQL 을 순서대로 실행 (여러 번 실행해도 안전)
    - `guestbook` : 누구나 조회/작성
    - `rsvp` : 누구나 작성, 조회는 대시보드에서만 (select 정책 없음)
+   - `guest_snap` + 비공개 버킷 `guest-snaps` : 하객은 업로드만, 사진·연락처는 대시보드에서만
+     (Storage → guest-snaps 에서 사진, Table Editor → guest_snap 에서 올린 사람 확인)
 3. `.env` 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 입력
 
 ## 배포 (GitHub Pages)

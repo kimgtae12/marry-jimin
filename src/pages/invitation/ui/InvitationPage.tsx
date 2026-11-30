@@ -3,6 +3,7 @@ import { BgmToggle } from '@/features/toggle-bgm'
 import { AccountAccordion } from '@/widgets/account'
 import { Gallery } from '@/widgets/gallery'
 import { Greeting } from '@/widgets/greeting'
+import { GuestSnap } from '@/widgets/guest-snap'
 import { Guestbook } from '@/widgets/guestbook'
 import { Hero } from '@/widgets/hero'
 import { LetterEnvelope } from '@/widgets/letter-envelope'
@@ -23,6 +24,7 @@ export function InvitationPage() {
       <Gallery />
       <Location />
       <Guestbook />
+      <GuestSnap />
       <AccountAccordion />
       <Rsvp />
     </LetterEnvelope>
