@@ -1,0 +1,25 @@
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100% - 48px, 320px);
+  margin: 22vh auto 0;
+}
+.login h1 {
+  margin: 0 0 14px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: var(--title-weight);
+  font-size: 1.8rem;
+}
+.error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #a0522d;
+  text-align: center;
+}
+.center {
+  margin-top: 30vh;
+  text-align: center;
+  color: var(--muted);
+}

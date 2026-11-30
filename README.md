@@ -62,3 +62,14 @@ src/
 - 다시 최상단으로 오면 편지가 주머니에 꽂힌 모습으로 돌아갑니다.
 
 `prefers-reduced-motion`(아이폰 '동작 줄이기') 환경에서도 봉투는 그대로 보이고, 전환 애니메이션만 꺼집니다.
+
+## 관리자 페이지 (검색 노출 안 됨)
+
+- `/darkroom/` : 게스트스냅 사진·이름·연락처 확인, 한 장/사람별/전체 ZIP 다운로드, 삭제
+- `/guestlist/` : 참석여부 목록·측별 합계, CSV(엑셀) 다운로드, 삭제
+
+로그인은 Supabase Auth 로 서버에서 확인한다 (비밀번호가 코드에 없음).
+아이디 `X` / 비밀번호 `P` 는 이메일 `X.marry-jimin@example.com` / 비밀번호 `P#mj` 로 변환된다.
+
+관리자 추가: Supabase → Authentication → Users → Add user (Auto Confirm 체크) 후
+`supabase/migrations/20261130010000_admin.sql` 맨 아래 insert 문의 이메일을 바꿔 SQL Editor 에서 실행.

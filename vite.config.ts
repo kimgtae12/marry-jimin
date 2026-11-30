@@ -10,4 +10,14 @@ export default defineConfig(({ command }) => ({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: { host: true },
+  build: {
+    rollupOptions: {
+      // 청첩장 + 관리자 페이지 (/darkroom/ 게스트스냅, /guestlist/ 참석여부)
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        darkroom: fileURLToPath(new URL('./darkroom/index.html', import.meta.url)),
+        guestlist: fileURLToPath(new URL('./guestlist/index.html', import.meta.url)),
+      },
+    },
+  },
 }))
