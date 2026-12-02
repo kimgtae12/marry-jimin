@@ -5,7 +5,7 @@ import type { WeddingInfo } from './types'
  * 청첩장 내용은 전부 여기서 관리한다.
  * 사진은 public/images 에 넣고 publicUrl 로 경로를 채운다.
  *   예) mainPhoto: publicUrl('images/main.jpg')
- *   (GitHub Pages 는 /marry-jimin/ 하위 경로라서 '/images/..' 처럼 쓰면 깨진다)
+ *   (base 가 바뀌어도 깨지지 않도록 '/images/..' 대신 publicUrl 사용)
  */
 export const wedding: WeddingInfo = {
   groom: { name: '유성욱', firstName: '성욱', father: '유길만', mother: '하지은' },

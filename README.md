@@ -30,7 +30,7 @@ yarn dev
 ## 배포 (GitHub Pages)
 
 `main` 브랜치에 push 하면 `.github/workflows/deploy.yml` 이 빌드 후
-https://kimgtae12.github.io/marry-jimin/ 으로 자동 배포합니다.
+https://jms2swweddinginvite.co.kr/ (GitHub Pages 커스텀 도메인, 가비아 DNS) 으로 자동 배포합니다.
 
 Supabase 를 연결하려면 저장소 **Settings → Secrets and variables → Actions** 에
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 를 등록한 뒤 다시 배포하세요.
