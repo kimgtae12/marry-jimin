@@ -21,7 +21,8 @@ export function InvitationPage() {
       <Hero />
       <Greeting />
       <WeddingCalendar />
-      <Gallery />
+      <Gallery id="studio" title="Studio" subtitle="웨딩 촬영 날의 우리" photos={wedding.studio} />
+      <Gallery id="gallery" title="Snapshot" subtitle="평범한 날의 우리" photos={wedding.gallery} />
       <Location />
       <Guestbook />
       <GuestSnap />

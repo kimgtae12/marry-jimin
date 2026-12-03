@@ -38,4 +38,6 @@ export type WeddingInfo = {
   mainPhoto?: string
   /** 갤러리 — src: 크게 보기용, thumb: 목록용 정사각 썸네일 */
   gallery: { src: string; thumb: string }[]
+  /** 스튜디오 촬영 사진 (스냅 갤러리와 별도 섹션) */
+  studio: { src: string; thumb: string }[]
 }

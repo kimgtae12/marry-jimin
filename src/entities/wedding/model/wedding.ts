@@ -7,6 +7,13 @@ import type { WeddingInfo } from './types'
  *   예) mainPhoto: publicUrl('images/main.jpg')
  *   (base 가 바뀌어도 깨지지 않도록 '/images/..' 대신 publicUrl 사용)
  */
+/** public/images/<dir>/01.jpg ~ 와 thumb/ 썸네일 경로 목록 */
+const photoSet = (dir: string, count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const file = `${String(i + 1).padStart(2, '0')}.jpg`
+    return { src: publicUrl(`images/${dir}/${file}`), thumb: publicUrl(`images/${dir}/thumb/${file}`) }
+  })
+
 export const wedding: WeddingInfo = {
   groom: { name: '유성욱', firstName: '성욱', father: '유길만', mother: '하지은' },
   bride: { name: '배지민', firstName: '지민', mother: '주용순' },
@@ -85,9 +92,8 @@ export const wedding: WeddingInfo = {
     },
   ],
   mainPhoto: publicUrl('images/main.jpg'),
-  // public/images/gallery/01~09.jpg (+ thumb/ 정사각 썸네일)
-  gallery: Array.from({ length: 9 }, (_, i) => {
-    const file = `${String(i + 1).padStart(2, '0')}.jpg`
-    return { src: publicUrl(`images/gallery/${file}`), thumb: publicUrl(`images/gallery/thumb/${file}`) }
-  }),
+  // public/images/studio/01~09.jpg — 스튜디오 촬영 (+ thumb/ 정사각 썸네일)
+  studio: photoSet('studio', 9),
+  // public/images/gallery/01~09.jpg — 스냅 (+ thumb/ 정사각 썸네일)
+  gallery: photoSet('gallery', 9),
 }

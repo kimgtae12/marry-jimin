@@ -1,22 +1,27 @@
 import { useState } from 'react'
-import { wedding } from '@/entities/wedding'
 import { Lightbox, PhotoFrame, Section } from '@/shared/ui'
 import s from './Gallery.module.css'
 
 const PLACEHOLDER_COUNT = 9
 
-export function Gallery() {
-  const photos = wedding.gallery
+type Props = {
+  id: string
+  title: string
+  subtitle?: string
+  photos: { src: string; thumb: string }[]
+}
+
+export function Gallery({ id, title, subtitle, photos }: Props) {
   const [active, setActive] = useState<number | null>(null)
 
   return (
-    <Section id="gallery" title="Gallery">
+    <Section id={id} title={title} subtitle={subtitle}>
       <ul className={s.grid}>
         {photos.length
           ? photos.map((p, i) => (
               <li key={p.src}>
                 <button type="button" onClick={() => setActive(i)} aria-label={`사진 ${i + 1} 크게 보기`}>
-                  <PhotoFrame src={p.thumb} alt={`갤러리 사진 ${i + 1}`} className={s.thumb} />
+                  <PhotoFrame src={p.thumb} alt={`${title} 사진 ${i + 1}`} className={s.thumb} />
                 </button>
               </li>
             ))
