@@ -100,21 +100,57 @@
     radial-gradient(120% 90% at 50% 40%, #4a4d50 0%, #33363a 60%, #26282b 100%);
   pointer-events: none;
 }
-.film span {
-  font-family: var(--font-title);
-  font-size: 1.05rem;
-  letter-spacing: 0.06em;
-  color: rgb(246 242 234 / 0.55);
-  animation: hint 2.2s ease-in-out infinite;
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  color: rgb(246 242 234 / 0.92);
+  animation: sway 2.4s ease-in-out infinite;
 }
-@keyframes hint {
+.hintText {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ko);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.hintText small {
+  font-size: 0.74rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.arrowLeft,
+.arrowRight {
+  flex: none;
+  animation: nudge 1.2s ease-in-out infinite;
+}
+.arrowLeft {
+  --dir: -1;
+  transform: scaleX(-1);
+}
+.arrowRight {
+  --dir: 1;
+}
+/* 화살표가 바깥쪽으로 번갈아 튀어나가며 '좌우' 를 보여줌 */
+@keyframes nudge {
+  0%, 100% { translate: 0 0; opacity: 0.55; }
+  50% { translate: calc(var(--dir) * 4px) 0; opacity: 1; }
+}
+@keyframes sway {
   0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-4px); }
-  40% { transform: translateX(4px); }
-  60% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .film span {
+  .hint,
+  .arrowLeft,
+  .arrowRight {
     animation: none;
   }
 }

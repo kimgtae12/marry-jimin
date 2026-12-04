@@ -7,6 +7,13 @@ import s from './Polaroid.module.css'
 
 type Props = { photo?: string; alt: string }
 
+/** 흔들기 안내 화살표 (오른쪽 방향, 왼쪽은 CSS 로 뒤집음) */
+const Chevron = ({ className }: { className: string }) => (
+  <svg className={className} viewBox="0 0 12 20" width="12" height="20" aria-hidden="true">
+    <path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
 /**
  * 손에 쥐고 흔들면 현상되는 즉석 사진.
  * 종이가 휘어 보이도록 같은 내용을 가로 띠(slice) 여러 장으로 잘라
@@ -26,7 +33,15 @@ export function Polaroid({ photo, alt }: Props) {
           <>
             <div data-tint className={s.tint} />
             <div data-film className={s.film}>
-              <span>shake it</span>
+              {/* 현상되면 필름 막과 함께 사라지는 안내 */}
+              <div className={s.hint} aria-hidden={!main || undefined}>
+                <Chevron className={s.arrowLeft} />
+                <p className={s.hintText}>
+                  좌우로 흔들어 주세요
+                  <small>사진이 나타나요</small>
+                </p>
+                <Chevron className={s.arrowRight} />
+              </div>
             </div>
           </>
         )}
