@@ -37,7 +37,8 @@ export function Polaroid({ photo, alt }: Props) {
               <div className={s.hint} aria-hidden={!main || undefined}>
                 <Chevron className={s.arrowLeft} />
                 <p className={s.hintText}>
-                  좌우로 흔들어 주세요
+                  <span>사진을 좌우로</span>
+                  <span>흔들어 주세요</span>
                   <small>사진이 나타나요</small>
                 </p>
                 <Chevron className={s.arrowRight} />
