@@ -19,3 +19,9 @@
   flex: none;
   width: 72px;
 }
+
+.notice {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}

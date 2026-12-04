@@ -20,8 +20,12 @@ export function GuestbookForm({ onCreated }: { onCreated: (entry: GuestbookEntry
       onCreated(entry)
       setMessage('')
       toast('축하 메시지가 등록되었어요')
-    } catch {
-      toast('등록에 실패했어요. 잠시 후 다시 시도해 주세요')
+    } catch (err) {
+      toast(
+        (err as { message?: string })?.message === 'banned_word'
+          ? '사용할 수 없는 표현이 들어 있어요'
+          : '등록에 실패했어요. 잠시 후 다시 시도해 주세요',
+      )
     } finally {
       setPending(false)
     }
@@ -51,6 +55,7 @@ export function GuestbookForm({ onCreated }: { onCreated: (entry: GuestbookEntry
           {pending ? '...' : '남기기'}
         </button>
       </div>
+      <p className={s.notice}>남기신 글은 모두에게 보이며, 악용 방지를 위해 접속 정보(IP)가 기록돼요</p>
     </form>
   )
 }

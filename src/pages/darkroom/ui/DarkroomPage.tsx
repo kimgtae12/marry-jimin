@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AdminGate } from '@/features/admin-auth'
 import { canShareFiles, formatPhone, isIOS, saveBlob } from '@/shared/lib'
 import { Lightbox } from '@/shared/ui'
+import { describeDevice, fetchSubmissionLogs, type SubmissionLog } from '@/entities/submission-log'
 import { buildZip, deleteSnap, downloadOne, fetchFiles, fetchSnaps, fileNameOf, signUrls, type SnapRow } from '../api/snapsApi'
 import a from '@/shared/ui/AdminLayout/AdminLayout.module.css'
 import s from './DarkroomPage.module.css'
@@ -26,13 +27,20 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
   const [saveSet, setSaveSet] = useState<{ files: File[]; label: string; done: boolean }[] | null>(null)
   // iPhone: 공유 시트 → '이미지 N개 저장' / 그 외(안드로이드·PC): 한 장씩 바로 다운로드
   const viaShare = useMemo(() => isIOS() && canShareFiles(), [])
+  // 올린 사람의 접속 기록 (IP·기기) — 신고가 필요할 때 확인용
+  const [logs, setLogs] = useState<Record<string, SubmissionLog>>({})
 
   const load = useCallback(async () => {
     try {
       const list = await fetchSnaps()
       setError('')
       setRows(list)
-      setUrls(await signUrls(list.flatMap((r) => r.paths)))
+      const [signed, logMap] = await Promise.all([
+        signUrls(list.flatMap((r) => r.paths)),
+        fetchSubmissionLogs('guest_snap', list.map((r) => r.id)),
+      ])
+      setUrls(signed)
+      setLogs(logMap)
     } catch {
       setError('불러오지 못했어요. 새로고침 해주세요')
     }
@@ -167,6 +175,11 @@ function SnapBoard({ onSignOut }: { onSignOut: () => void }) {
               </div>
               <time>{new Date(r.created_at).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })}</time>
             </div>
+            {logs[r.id]?.ip && (
+              <p className={s.trace}>
+                IP {logs[r.id].ip} · {describeDevice(logs[r.id].user_agent)}
+              </p>
+            )}
             <ul className={s.photos}>
               {r.paths.map((p, i) => (
                 <li key={p}>

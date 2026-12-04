@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RsvpMeal, RsvpSide } from '@/entities/rsvp'
+import { describeDevice, fetchSubmissionLogs, type SubmissionLog } from '@/entities/submission-log'
 import { AdminGate } from '@/features/admin-auth'
 import { saveBlob } from '@/shared/lib'
 import a from '@/shared/ui/AdminLayout/AdminLayout.module.css'
 import { deleteRsvp, fetchRsvps, type RsvpRow } from '../api/rsvpListApi'
+import { GuestbookBoard } from './GuestbookBoard'
 import s from './GuestlistPage.module.css'
 
 const SIDE: Record<RsvpSide, string> = { groom: '신랑측', bride: '신부측' }
@@ -12,17 +14,42 @@ type Filter = 'all' | RsvpSide
 
 const when = (iso: string) => new Date(iso).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })
 
-/** /guestlist/ — 참석여부 회신 확인 (관리자 전용) */
+/** /guestlist/ — 참석여부 회신 확인 · 방명록 관리 (관리자 전용) */
 export function GuestlistPage() {
   return (
     <main className={a.page}>
-      <AdminGate title="Guest list">{(signOut) => <RsvpBoard onSignOut={signOut} />}</AdminGate>
+      <AdminGate title="Guest list">{(signOut) => <Admin onSignOut={signOut} />}</AdminGate>
     </main>
   )
 }
 
-function RsvpBoard({ onSignOut }: { onSignOut: () => void }) {
+type View = 'rsvp' | 'guestbook'
+
+function Admin({ onSignOut }: { onSignOut: () => void }) {
+  const [view, setView] = useState<View>('rsvp')
+  return (
+    <>
+      <header className={a.header}>
+        <h1>Guest list</h1>
+        <button type="button" className="ui-button ui-button--ghost ui-button--small" onClick={onSignOut}>
+          로그아웃
+        </button>
+      </header>
+      <div className={s.views} role="tablist">
+        {(['rsvp', 'guestbook'] as const).map((v) => (
+          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}>
+            {v === 'rsvp' ? '참석 여부' : '방명록'}
+          </button>
+        ))}
+      </div>
+      {view === 'rsvp' ? <RsvpBoard /> : <GuestbookBoard />}
+    </>
+  )
+}
+
+function RsvpBoard() {
   const [rows, setRows] = useState<RsvpRow[] | null>(null)
+  const [logs, setLogs] = useState<Record<string, SubmissionLog>>({})
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
 
@@ -31,6 +58,7 @@ function RsvpBoard({ onSignOut }: { onSignOut: () => void }) {
       const list = await fetchRsvps()
       setError('')
       setRows(list)
+      setLogs(await fetchSubmissionLogs('rsvp', list.map((r) => r.id)))
     } catch {
       setError('불러오지 못했어요. 새로고침 해주세요')
     }
@@ -83,13 +111,6 @@ function RsvpBoard({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <>
-      <header className={a.header}>
-        <h1>Guest list</h1>
-        <button type="button" className="ui-button ui-button--ghost ui-button--small" onClick={onSignOut}>
-          로그아웃
-        </button>
-      </header>
-
       <div className={s.stats}>
         {(['all', 'groom', 'bride'] as const).map((k) => (
           <div key={k}>
@@ -145,7 +166,12 @@ function RsvpBoard({ onSignOut }: { onSignOut: () => void }) {
                   <td>{r.attending ? '참석' : '불참'}</td>
                   <td>{r.attending ? r.headcount : '-'}</td>
                   <td>{r.attending ? MEAL[r.meal] : '-'}</td>
-                  <td className={s.time}>{when(r.created_at)}</td>
+                  <td className={s.time}>
+                    {when(r.created_at)}
+                    {logs[r.id]?.ip && (
+                      <small title={describeDevice(logs[r.id].user_agent)}>IP {logs[r.id].ip}</small>
+                    )}
+                  </td>
                   <td>
                     <button type="button" className={s.del} aria-label={`${r.name} 삭제`} onClick={() => void remove(r)}>
                       ×

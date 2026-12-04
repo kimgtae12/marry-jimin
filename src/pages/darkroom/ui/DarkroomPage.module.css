@@ -43,6 +43,12 @@
   color: var(--ink);
   font-size: 0.85rem;
 }
+.trace {
+  margin: -6px 0 10px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  word-break: break-all;
+}
 .who time {
   font-size: 0.72rem;
   color: var(--muted);

@@ -88,3 +88,68 @@
   font-size: 1rem;
   cursor: pointer;
 }
+
+/* 참석 여부 / 방명록 전환 */
+.views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.views button {
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.views button[aria-selected='true'] {
+  background: var(--brown);
+  color: var(--paper);
+}
+.time small {
+  display: block;
+  font-size: 0.68rem;
+}
+
+/* 방명록 관리 */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes li {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.7);
+}
+.noteHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.noteHead time {
+  flex: 1;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.noteBody {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.trace {
+  margin: 6px 0 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+  word-break: break-all;
+}
