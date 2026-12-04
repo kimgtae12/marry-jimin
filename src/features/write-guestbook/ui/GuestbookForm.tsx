@@ -5,6 +5,12 @@ import s from './GuestbookForm.module.css'
 
 const MAX = 200
 
+/** DB 금지어 트리거(reject_banned_words)가 거부한 경우 */
+const isBannedWord = (err: unknown) => {
+  const e = err as { code?: string; message?: string } | null
+  return e?.code === 'P0001' || /banned_word/.test(e?.message ?? '')
+}
+
 export function GuestbookForm({ onCreated }: { onCreated: (entry: GuestbookEntry) => void }) {
   const toast = useToast()
   const [name, setName] = useState('')
@@ -21,11 +27,7 @@ export function GuestbookForm({ onCreated }: { onCreated: (entry: GuestbookEntry
       setMessage('')
       toast('축하 메시지가 등록되었어요')
     } catch (err) {
-      toast(
-        (err as { message?: string })?.message === 'banned_word'
-          ? '사용할 수 없는 표현이 들어 있어요'
-          : '등록에 실패했어요. 잠시 후 다시 시도해 주세요',
-      )
+      toast(isBannedWord(err) ? '사용할 수 없는 단어가 포함되어 있어요. 내용을 수정해 주세요' : '등록에 실패했어요. 잠시 후 다시 시도해 주세요')
     } finally {
       setPending(false)
     }
